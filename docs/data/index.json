@@ -3,8 +3,8 @@
     {
       "org": "linuxserver",
       "about": "Docker images built on shared base images",
-      "repos": 284,
-      "links": 2044,
+      "repos": 285,
+      "links": 2008,
       "kinds": [
         "action",
         "image",
@@ -13,10 +13,10 @@
       "drifted": 5,
       "top": {
         "repo": "linuxserver/docker-baseimage-alpine",
-        "affected": 202,
-        "direct": 82
+        "affected": 106,
+        "direct": 80
       },
-      "scannedAt": "2026-11-30T19:25:04.491Z"
+      "scannedAt": "2026-12-07T19:48:53.107Z"
     },
     {
       "org": "cloudposse",
@@ -35,13 +35,13 @@
         "affected": 149,
         "direct": 149
       },
-      "scannedAt": "2026-11-30T19:25:09.456Z"
+      "scannedAt": "2026-12-07T19:48:57.883Z"
     },
     {
       "org": "sindresorhus",
       "about": "Hundreds of npm packages that depend on each other",
       "repos": 955,
-      "links": 1546,
+      "links": 1547,
       "kinds": [
         "npm",
         "workflow"
@@ -52,7 +52,7 @@
         "affected": 242,
         "direct": 162
       },
-      "scannedAt": "2026-11-30T19:25:19.688Z"
+      "scannedAt": "2026-12-07T19:49:06.605Z"
     },
     {
       "org": "actions",
@@ -72,7 +72,7 @@
         "affected": 56,
         "direct": 53
       },
-      "scannedAt": "2026-11-30T19:25:23.084Z"
+      "scannedAt": "2026-12-07T19:49:10.461Z"
     },
     {
       "org": "fluxcd",
@@ -91,7 +91,7 @@
         "affected": 20,
         "direct": 2
       },
-      "scannedAt": "2026-11-30T19:25:25.620Z"
+      "scannedAt": "2026-12-07T19:49:12.937Z"
     },
     {
       "org": "jupyter",
@@ -108,7 +108,7 @@
         "affected": 13,
         "direct": 8
       },
-      "scannedAt": "2026-11-30T19:25:29.472Z"
+      "scannedAt": "2026-12-07T19:49:16.613Z"
     }
   ]
 }
