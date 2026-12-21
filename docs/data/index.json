@@ -4,7 +4,7 @@
       "org": "linuxserver",
       "about": "Docker images built on shared base images",
       "repos": 285,
-      "links": 2009,
+      "links": 2004,
       "kinds": [
         "action",
         "image",
@@ -16,7 +16,7 @@
         "affected": 106,
         "direct": 80
       },
-      "scannedAt": "2026-12-15T01:59:30.248Z"
+      "scannedAt": "2026-12-21T15:38:41.985Z"
     },
     {
       "org": "cloudposse",
@@ -35,7 +35,7 @@
         "affected": 149,
         "direct": 149
       },
-      "scannedAt": "2026-12-15T01:59:33.654Z"
+      "scannedAt": "2026-12-21T15:38:45.942Z"
     },
     {
       "org": "sindresorhus",
@@ -52,7 +52,7 @@
         "affected": 242,
         "direct": 162
       },
-      "scannedAt": "2026-12-15T01:59:41.536Z"
+      "scannedAt": "2026-12-21T15:38:53.999Z"
     },
     {
       "org": "actions",
@@ -72,7 +72,7 @@
         "affected": 56,
         "direct": 53
       },
-      "scannedAt": "2026-12-15T01:59:45.350Z"
+      "scannedAt": "2026-12-21T15:38:58.502Z"
     },
     {
       "org": "fluxcd",
@@ -91,7 +91,7 @@
         "affected": 20,
         "direct": 2
       },
-      "scannedAt": "2026-12-15T01:59:47.532Z"
+      "scannedAt": "2026-12-21T15:39:00.753Z"
     },
     {
       "org": "jupyter",
@@ -108,7 +108,7 @@
         "affected": 13,
         "direct": 8
       },
-      "scannedAt": "2026-12-15T01:59:51.844Z"
+      "scannedAt": "2026-12-21T15:39:03.868Z"
     }
   ]
 }
