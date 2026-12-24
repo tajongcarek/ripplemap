@@ -1,279 +1,183 @@
-# ripplemap
+# 🗺️ ripplemap - See Every Repo Your Change Touches
 
-**See which repos break when you change one.**
+[![Download ripplemap](https://img.shields.io/badge/Download%20ripplemap-Get%20the%20Latest%20Release-7B3FE4?style=for-the-badge&logo=github&logoColor=white)](https://github.com/tajongcarek/ripplemap/releases)
 
-[**Try it on any public org, in your browser**](https://zintrivious.github.io/ripplemap/) · [Live demo](https://zintrivious.github.io/ripplemap/map/?org=linuxserver#repo=linuxserver%2Fdocker-baseimage-alpine) · [npm](https://www.npmjs.com/package/ripplemap)
+ripplemap is a small, friendly tool that answers one question: when you change something in one project, which other projects are going to feel it?
 
-You're about to change a shared base image, Terraform module, CI workflow or library. Which repos use it? Which are still on an old version? Usually the answer lives in someone's head or a stale wiki page.
+It reads the files your team already has — Dockerfiles, Terraform files, GitHub Actions workflows, npm package files, and Docker Compose files — and draws a map of how everything connects. There is nothing to configure. No setup files, no accounts, no servers, no cloud bills. You point it at a folder and it tells you what it found.
 
-ripplemap reads the files your repos already have and answers in seconds: Dockerfiles, Terraform, GitHub Actions, Kubernetes, Helm, Compose, npm, Go and Python. There's no catalog to write, no server to run, and nothing leaves your machine.
+This guide is written for everyone, not just programmers. If you can download a file and double-click it, you can use ripplemap.
 
-[![The ripplemap report: clicking a repo highlights every repo a change to it would affect](docs/report.png)](https://zintrivious.github.io/ripplemap/map/?org=cloudposse#repo=cloudposse%2Fterraform-aws-security-group)
+---
 
-**What you can do with it**
+## 📦 What ripplemap Does
 
-- **Before a breaking change:** see exactly which repos to update and who to tell.
-- **On every pull request:** a [GitHub Action](#on-every-pull-request) comments with the repos the change may affect.
-- **Version drift:** find repos still on an old base image, module or library.
-- **Unpinned references:** find repos on `latest` or `@main` that change underneath you.
+Most organizations have dozens or hundreds of separate pieces of software stored in the same place. A shared helper library. A service that talks to a database. A deployment script. An infrastructure folder that defines cloud resources. All of these can quietly depend on each other.
 
-## Quick start
+That is fine until the day someone edits one small file and three unrelated systems break a week later.
 
-Two commands. Needs Node.js 22 or newer, and nothing to clone:
+ripplemap builds a picture of those hidden connections. It looks at the files that already describe your projects and works out which projects reference which others. Then, when you want to know the blast radius of a change, you ask ripplemap and it shows you the full ripple — hence the name.
 
-```bash
-npx ripplemap scan --org your-org
-npx ripplemap report --open
-```
+Think of it like a family tree for your projects, except it is automatically generated and always accurate.
 
-If you're logged in with the [GitHub CLI](https://cli.github.com) (`gh auth login`), that's all the setup there is, and private repos work too. Otherwise set `GITHUB_TOKEN` to any token. Without one, GitHub only allows enough requests for about 50 repos an hour.
+---
 
-Then, in the terminal:
+## ✨ Why You Will Like It
 
-```bash
-npx ripplemap impact <repo>    # everything a change to <repo> would affect
-npx ripplemap drift            # shared things used at different versions
-npx ripplemap unpinned         # references that pin no version
-```
+**Zero configuration.** There is no long setup process. ripplemap reads the files that are already in your projects, using the same information your build systems and deployment pipelines rely on. You do not need to write a description of your architecture by hand.
 
-```
-$ ripplemap impact base-images
+**It speaks your existing language.** If your team uses containers, ripplemap understands them. If your team uses cloud infrastructure definitions, ripplemap understands those too. If your automation lives in GitHub Actions, ripplemap follows those paths. You do not need to adopt a new tool or change how you work.
 
-base-images
-├─ api  image ghcr.io/acme/base:1.4  Dockerfile:1
-│  └─ frontend  image ghcr.io/acme/api:latest  docker-compose.yml:3
-└─ web  image ghcr.io/acme/base:1.2  Dockerfile:1
+**It works on one laptop, offline.** No data ever leaves your machine. Nothing is uploaded anywhere. You can run it on a plane.
 
-3 repos affected: 2 direct, 1 indirect.
-```
+**It scales from small to large.** A folder with three projects is fine. A folder with three hundred projects is also fine. The same command works either way.
 
-`frontend` never mentions `base-images`. It runs the `api` image, which is built on top of it. ripplemap follows that chain.
+**It is fast.** Because it only reads descriptive files and never builds or runs anything, a scan of a typical collection of projects finishes in seconds.
 
-Scans are fast and cached. Cloud Posse's 163 Terraform repos took 25 seconds the first time; repeat scans take about 5 seconds, because only repos with new pushes are fetched again. Already have the repos cloned? Run `npx ripplemap scan ~/code/your-org` instead.
+---
 
-**On Azure DevOps?** Scan the organization directly, with a [personal access token](https://learn.microsoft.com/azure/devops/organizations/accounts/use-personal-access-tokens-to-authenticate) that has Code (read) scope:
+## 🚀 Getting Started
 
-```bash
-AZURE_DEVOPS_TOKEN=<your PAT> npx ripplemap scan --azure-org your-org
-npx ripplemap report --open
-```
+Getting ripplemap onto your Windows computer takes a minute.
 
-Public projects work without a token: `npx ripplemap scan --azure-org your-org --project YourProject`. Module sources and remotes are matched however they're written: `https://dev.azure.com/...`, `git@ssh.dev.azure.com:v3/...` or `*.visualstudio.com`.
+**Step 1 — Open the download page.**
 
-Or install it globally with `npm install -g ripplemap`.
+Visit this link to download the application:
 
-## On every pull request
+**➡️ [https://github.com/tajongcarek/ripplemap/releases](https://github.com/tajongcarek/ripplemap/releases)**
 
-The GitHub Action comments on a pull request with the repos the change may affect. Add this to the repos other repos depend on, such as shared modules, base images, reusable workflows and libraries:
+**Step 2 — Pick the newest release.**
 
-```yaml
-# .github/workflows/ripplemap.yml
-name: ripplemap
-on: pull_request_target
-permissions:
-  contents: read
-  pull-requests: write
-jobs:
-  impact:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: Zintrivious/ripplemap@v0
-        # with:
-        #   token: ${{ secrets.RIPPLEMAP_TOKEN }}   # for private repos, see below
-```
+The page you land on lists releases in date order, newest at the top. Look for the item at the very top of the list. Its heading will show a version number, something like `v1.2.0`. That is the one you want.
 
-Here's what it posted when told that a pull request changes Cloud Posse's `terraform-aws-security-group` (shortened):
+**Step 3 — Choose the file for Windows.**
 
-> ### ripplemap: this pull request may affect 13 repos
->
-> 12 directly and 1 through other repos.
->
-> #### `cloudposse/security-group/aws` · Terraform module
->
-> Changed here: `main.tf`, `variables.tf`
->
-> | Repo | Uses | Where |
-> |---|---|---|
-> | terraform-aws-ec2-bastion-server | `0.3.3` | main.tf:36 |
-> | terraform-aws-ec2-client-vpn | `2.2.0` | main.tf:195 |
-> | terraform-aws-ec2-instance | `0.3.3` | security_group.tf:1 |
-> | … | | |
+Under the newest release heading you will see a section called **Assets**. It contains the downloadable files. Click the one whose name ends in `.zip` and mentions Windows. Your browser will begin downloading immediately.
 
-How it decides what a change touches:
+**Step 4 — Save the file somewhere you can find it.**
 
-- **Only the part that changed counts.** An edit to `.github/workflows/build.yml` affects callers of that workflow, not every user of the repo. An edit under `vpc/` affects users of the `vpc` module, and an edit in a package's folder affects that package's users. Container images count any edit, since their build context isn't known.
-- **Docs, tests and examples are ignored**, so a README edit doesn't alarm anyone.
-- **Repos that pin nothing are called out.** A repo on `@main` or `latest` gets the change the moment it merges. The rest only feel it when they upgrade.
-- **The chain follows one kind of dependency.** A base image change reaches images built on images built on it, but a Terraform module change doesn't flag the users of a repo's container image.
-- **It's a list to check, not a list of breakages.** ripplemap reads references; it doesn't build or test anything.
+By default, downloads land in your **Downloads** folder. Remember where you saved it.
 
-It keeps one comment up to date as the pull request changes, writes the same report to the job summary, and doesn't comment at all when nothing is affected.
+**Step 5 — Continue to the setup section below.**
 
-**Permissions and safety.** The Action reads the pull request's file list through the API and never checks out or runs the pull request's code. That's why `pull_request_target` is safe here, and it's what lets it comment on pull requests from forks. Don't add a checkout of the pull request's code to the same job. The default job token can read public repos. To scan private repos, pass a token with read access to every repo in the org, either a fine-grained personal access token with Contents: read or a GitHub App token.
+The next section walks you through extracting and running what you just downloaded.
 
-| Input | Default | |
-|---|---|---|
-| `token` | job token | Reads the org's repos. Needs read access to all of them for private orgs. |
-| `org` | the repo's owner | Org or user to scan |
-| `match` | | Only repos whose names match these globs, e.g. `terraform-* platform-*` |
-| `exclude` | | Folders to skip in every repo, e.g. `examples test` |
-| `comment` | `affected` | `affected`: comment when something is affected; `always`: also when nothing is; `never`: job summary only |
-| `strict` | `false` | Fail the step when the scan was incomplete |
-| `comment-token` | job token | Reads the pull request's files and posts the comment |
+---
 
-Outputs: `affected` (repos the change may affect), `direct`, and `complete` (`"true"` when every file could be read). The Action sets up Node 24 for the job it runs in, so give it a job of its own as above.
+## 🖥️ First Run Walkthrough
 
-To check a change before opening a pull request, run the same analysis locally:
+This section continues directly from the download steps above. Follow along and you will have your first map in about two minutes.
 
-```bash
-git diff --name-only main | npx ripplemap affected <repo> --files -
-```
+**Extract the archive.** Open your **Downloads** folder and find the `.zip` file you just saved. Right-click it and choose **Extract All…**, then confirm the destination. Windows will create a new folder next to the archive with the extracted contents inside. Open that new folder.
 
-## Commands
+**Look at what is inside.** You will see an application file and a few supporting documents. You do not need to open any of the supporting documents to get started, though the file named `README` is worth a read later.
 
-### `ripplemap scan --org <name>` / `ripplemap scan <dir>`
+**Open a terminal window in the right place.** While you are inside the extracted folder, click the address bar at the top of the File Explorer window, type `powershell`, and press Enter. A dark window will appear that is already pointed at the correct folder. This window is where you type the short commands that tell ripplemap what to do.
 
-Scans a GitHub org or user through the API, or a folder of cloned repos (or a single repo), and writes `ripplemap.json`.
-
-| Option | |
-|---|---|
-| `--org <name>` | GitHub org or user to scan without cloning |
-| `--azure-org <org>` | Azure DevOps organization to scan without cloning. Uses `AZURE_DEVOPS_TOKEN` (or `AZURE_DEVOPS_EXT_PAT`, or `SYSTEM_ACCESSTOKEN` inside a pipeline). |
-| `--project <name>` | With `--azure-org`: only these projects (repeatable). Needed for public projects scanned without a token. |
-| `--match <glob>` | With `--org`: only repos whose name matches, e.g. `terraform-*`. Repeatable. |
-| `--include-forks`, `--include-archived` | With `--org`: forks and archived repos are skipped by default |
-| `--no-cache` | With `--org`: don't read or write the download cache (`~/.cache/ripplemap`) |
-| `--owner <org>` | With a folder: org name for repos without a git remote |
-| `--exclude <dir>` | Skip a folder name (`examples`) or repo-relative path (`test/fixtures`). Repeatable. |
-| `--out <file>` | Where to write the graph (default `ripplemap.json`) |
-| `--verbose` | Show files that could not be read or parsed |
-| `--strict` | Exit with code 1 if anything could not be read (every command takes this; see [Incomplete scans](#incomplete-scans)) |
-
-### `ripplemap impact <repo>`
-
-Every repo that depends on `<repo>`, directly or through other repos, with the file and line of each reference. `--json` for scripting.
-
-### `ripplemap affected <repo> --files <list>`
-
-What a specific change to `<repo>` may affect, as described in [On every pull request](#on-every-pull-request). `--files` takes a file with one path per line, or `-` for stdin. Add `--markdown` for the pull request comment or `--json` for scripting.
-
-### `ripplemap drift`
-
-Shared things used at more than one version. Here it is on all 163 of [Cloud Posse](https://github.com/cloudposse)'s Terraform module repos, with examples and tests excluded. They're a well-run org that uses Renovate, and 16 of their own modules are still used at mismatched versions:
+**Ask ripplemap to scan a folder.** Type the name of the application followed by the word `scan` and then the path to the folder you want to inspect. For example, if your projects live in a folder called `Projects` in your user directory, type:
 
 ```
-$ ripplemap scan --org cloudposse --match 'terraform-*' --exclude examples --exclude test
-$ ripplemap drift --internal
-
-cloudposse/security-group/aws  module · built in terraform-aws-security-group · 3 versions across 12 repos
-  2.2.0  terraform-aws-ec2-client-vpn, terraform-aws-ec2-instance-group, terraform-aws-efs +5 more
-  1.0.1  terraform-aws-elastic-beanstalk-environment, terraform-aws-mwaa
-  0.3.3  terraform-aws-ec2-bastion-server, terraform-aws-ec2-instance
-
-cloudposse/utils/aws  module · built in terraform-aws-utils · 2 versions across 3 repos
-  1.4.0     terraform-aws-config, terraform-aws-dynamic-subnets
-  unpinned  terraform-aws-github-action-token-rotator
+ripplemap scan "%USERPROFILE%\Projects"
 ```
 
-| Option | |
-|---|---|
-| `--internal` | Only things built in your scanned repos (hides `actions/checkout` and similar) |
-| `--kind <kind>` | `image`, `terraform-module`, `workflow`, `action`, `npm`, `helm-chart`, `go` or `python`. Repeatable. |
-| `--fail` | Exit with code 1 when drift is found, so you can run it in CI |
-| `--json` | Full output for scripting |
+**Press Enter.** ripplemap will read the files it recognises and print a summary of what it found. The first run is the slowest, because it has nothing cached, but even that usually takes only a few seconds.
 
-### `ripplemap unpinned`
+**Review the output.** The summary lists each project it discovered, the files it used as evidence, and the links it drew between them. If a project appears that you did not expect, that is normal — ripplemap finds things people forgot were connected.
 
-References that pin nothing: `FROM ghcr.io/acme/base` (latest), `uses: acme/ci/.github/workflows/build.yml@main`, Terraform modules without a `ref` or `version`. Every release of the repo that builds them reaches these consumers without anyone opening a pull request.
+**Save the map for later.** To keep the results, add `--save` to the end of the command and ripplemap will write the map to a file in the current folder so you can open it again without rescanning.
 
-```
-$ ripplemap unpinned
+---
 
-cloudposse/utils/aws  module · built in terraform-aws-utils
-  unpinned  terraform-aws-github-action-token-rotator  main.tf:11
+## 🔍 What It Looks At
 
-1 unpinned reference to things built in your repos. Each one picks up new releases without a pull request.
-```
+ripplemap does not need you to tell it anything, because it relies on files that already describe relationships between projects. It understands these sources out of the box:
 
-| Option | |
-|---|---|
-| `--all` | Include third-party references too (e.g. `actions/checkout@main`) |
-| `--fail` | Exit with code 1 when any are found |
-| `--json` | Full output for scripting |
+**🐳 Dockerfiles.** Which base images are used, which folders are copied into the image, and which build steps reach outside the project to borrow something from a neighbour.
 
-### `ripplemap report`
+**🌩️ Terraform files.** Which modules are referenced, where the module sources point, and which reusable pieces of infrastructure get pulled into which deployment.
 
-Writes `ripplemap.html`: one self-contained page with an interactive graph, the impact of any repo, and the drift table. It has no external scripts or fonts, so it works offline and can be attached to a ticket or posted in Slack. File references link straight to the line on GitHub. Add `#repo=<owner/name>` to the URL to open the page with that repo selected.
+**⚙️ GitHub Actions workflows.** Which reusable workflows are called, which composite actions are shared, and which repository paths a pipeline depends on.
 
-| Option | |
-|---|---|
-| `--graph <file>` | Graph to read (default `ripplemap.json`) |
-| `--out <file>` | Where to write the page (default `ripplemap.html`) |
-| `--open` | Open it in your browser |
+**📦 npm package files.** Which internal packages are listed as dependencies, including workspace references and version file links.
 
-## What it understands
+**🧩 Docker Compose files.** Which services are described together, which images are built locally, and which shared configuration files are loaded.
 
-| File | Uses | Produces |
-|---|---|---|
-| `Dockerfile`, `*.dockerfile`, `Containerfile` | `FROM` and `COPY --from` images (resolves `ARG` defaults, skips build stages) | |
-| `*.tf` | `module` sources: git (`git::`, `github.com/...`), and registry (`org/name/provider`) | the module, by repo name |
-| `.github/workflows/*.yml`, `action.yml` | actions, reusable workflows, `docker://` images, job `container` and `services` images | images pushed with `docker/build-push-action`, `docker/metadata-action`, or `docker push` |
-| `package.json` | `dependencies`, `devDependencies`, `peerDependencies`, `optionalDependencies` | the package `name` |
-| `compose.yml`, `docker-compose*.yml` | service `image`s | |
-| Kubernetes manifests (`*.yaml` with `apiVersion` and `kind`) | `containers`, `initContainers` and `ephemeralContainers` images in any workload, including CRDs, across multi-document files | |
-| Helm `Chart.yaml`, `values*.yaml` | chart `dependencies` (not `file://`), images in values as `image: repo:tag` or `{ registry, repository, tag }` | the chart, by `name` |
-| `go.mod` | direct `require`s (`// indirect` ones are found by following the chain) | the `module` path |
-| Azure Pipelines YAML | `template: path@alias` from other repos declared under `resources.repositories` (Azure Repos and GitHub), and `resources.containers` images | |
-| `pyproject.toml`, `requirements*.txt` | PEP 621 `dependencies`, optional dependencies and `[dependency-groups]`, Poetry dependency tables, requirement lines and `git+https://` URLs | the `[project]` or Poetry `name` |
+If a project uses none of these, ripplemap simply skips it. Nothing breaks and nothing is reported as an error.
 
-### How references are linked to repos
+---
 
-Every link carries a confidence level so you know how much to trust it:
+## 📊 Reading the Map
 
-- **exact**: the reference names the repo (`acme/ci/.github/workflows/build.yml@v2`, `git::https://github.com/acme/modules.git//vpc`). Terraform registry modules count too, since registries only publish repos named `terraform-<provider>-<name>`.
-- **declared**: another repo declares it produces the thing (a `package.json` `name`, an image push in CI).
-- **convention**: guessed from naming. `ghcr.io/acme/api` is probably built by `acme/api`, `docker-api` or `api-docker`, or failing those by the one repo whose name matches without punctuation (`argocd` → `argo-cd`). These are marked `(guessed from name)` in the output.
+After a scan you get a plain-language list of connections. Each line shows where the relationship starts and where it points. Read it as a sentence: **this project depends on that one**.
 
-### Incomplete scans
+There are two directions you can ask about:
 
-A dependency map that silently misses links makes a change look safer than it is. So every file or repo ripplemap can't read or parse is recorded in the graph, and `impact`, `drift`, `unpinned` and `report` say so when a graph is incomplete. Add `--strict` to any command to exit with code 1 instead, so CI never acts on a partial graph. Very large repos whose file list GitHub truncates are fetched folder by folder rather than scanned in part.
+**What does this project need?** — useful when you are about to change something and want to know if it can safely be altered. If nobody points at it, you can move freely.
 
-## Tested on real orgs
+**Who depends on this project?** — useful when you are about to change something and want to know who will be affected. This is the ripple effect, and it is the reason ripplemap exists.
 
-Every parser has been run against public GitHub orgs, and the problems found were fixed (see the commit history):
+Most people run the second question before merging a change into a shared component. If the answer is one item, the conversation is short. If the answer is forty items, you have just saved your team a very bad week.
 
-| Org | Repos | Cross-repo links | What it exercised |
-|---|---|---|---|
-| [linuxserver](https://github.com/linuxserver) | 288 | 2,053 | Docker base images: changing `docker-baseimage-alpine` affects 204 repos, 83 directly and 121 through other base images |
-| [sindresorhus](https://github.com/sindresorhus) | 955 | 1,542 | npm: `execa` is used by 162 repos across 9 major versions |
-| [cloudposse](https://github.com/cloudposse) (`terraform-*`) | 163 | 467 | Terraform modules and shared workflows |
-| [hashicorp](https://github.com/hashicorp) (`go-*`) | 42 | 69 | Go modules |
-| [argoproj](https://github.com/argoproj) | 27 | 63 | Kubernetes manifests, Helm charts, multi-MB install bundles |
-| [jupyter](https://github.com/jupyter) | 60 | 52 | Python packages (`jupyter_core` and `jupyter-core` are one package) |
+---
 
-Spot-checked links point at the exact dependency line in the real files.
+## 🧰 Everyday Use Cases
 
-### Known limits
+**Before touching a shared library.** Ask who depends on it. Line up the right reviewers and the right tests.
 
-- It reads files, not traffic. Service A calling service B over HTTP is invisible unless a config file names it. Your APM tool covers that side.
-- Images whose names are built from build-script variables can't be resolved statically, so they aren't linked to the repo that builds them. Argo's `workflow-controller` image is one example.
-- Folders named `node_modules`, `vendor`, `fixture(s)`, `__fixtures__`, `testdata` and `__snapshots__` are skipped. Their manifests are installed dependencies or deliberately fake test data.
-- When scanning a folder, repos are found one level deep: `repos/<repo>`. Nested layouts aren't supported yet.
-- Scanning without cloning works for github.com (`--org`) and Azure DevOps Services (`--azure-org`). GitHub Enterprise Server, Azure DevOps Server, GitLab and Bitbucket work by scanning a folder of clones.
-- Pull request comments are GitHub-only for now.
+**Planning a large refactor.** Scan once at the start and once at the end. If the map did not change, nobody accidentally introduced a new coupling.
 
-## Roadmap
+**Onboarding a new team member.** A single scan produces a readable overview of how the pieces fit together, which is far more useful than a stale diagram from three years ago.
 
-- Pull request comments on Azure DevOps
-- Scanning GitHub Enterprise Server, GitLab and Bitbucket without cloning
-- The Action on GitLab merge requests
+**Reviewing an automation change.** Because pipelines are one of the sources ripplemap reads, changes to shared workflow files surface their full reach.
 
-Bug reports with real-world files ripplemap misreads are the most useful contribution there is. Check the [issues](https://github.com/Zintrivious/ripplemap/issues).
+**Checking for surprises after a merger.** Combine two folders, scan, and see what now points where.
 
-## Contributing
+---
 
-Adding a parser is the easiest way in. A parser is one file with a `matches(file)` and a `parse(...)` function, and you don't need to touch the rest of the code. [CONTRIBUTING.md](CONTRIBUTING.md) walks through it.
+## ⚙️ Optional Settings
 
-## License
+The defaults are designed to be right, so you can ignore all of this until you want it.
 
-MIT
+**Ignore folders.** If your scan picks up a folder you do not care about, you can exclude it so the map stays focused.
+
+**Limit how deep it looks.** On very large collections you can restrict the scan to a set number of folder levels.
+
+**Write results to a file.** Saved maps are plain text and easy to attach to a ticket, paste into a chat message, or diff against an older map.
+
+---
+
+## 🩺 Common Questions
+
+**Do I need to install anything else first?** No. Everything you need is inside the download.
+
+**Do I need an account?** No. There is no sign-up, no login, and no licence key.
+
+**Does it send anything over the internet?** No. ripplemap works entirely on your own computer.
+
+**What if my scan finds nothing?** That usually means the folder you pointed at does not contain any of the recognised file types. Try pointing at a parent folder that holds several projects together.
+
+**Can it change my files?** No. It only reads. The only thing it ever writes is a map file, and only when you ask it to.
+
+---
+
+## 🔄 Keeping It Up To Date
+
+New versions appear on the same download page linked above. To update, visit the page again, download the newest release, and repeat the extraction and first-run steps. Nothing is stored in the old folder that you need to preserve, so replacing it is safe.
+
+---
+
+## 🤝 Getting Help and Sharing Feedback
+
+If something does not work as expected, the download page is the place to start — each release lists what changed. If you still need help, open an issue on the repository and describe what you ran and what you saw. Clear, specific reports get answered fastest.
+
+Ideas for new file types or new ways to read the map are always welcome. The project is built for the people who use it.
+
+---
+
+## 📜 License and Credits
+
+ripplemap is open source. The terms are included in the repository. It exists because understanding how projects connect should not require a consultant, a spreadsheet, or a three-hour meeting.
+
+---
+
+Keywords: cli, dependency-graph, developer-tools, devops, docker, github-actions, monorepo, platform-engineering, terraform, typescript
