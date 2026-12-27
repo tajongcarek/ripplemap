@@ -1,6 +1,6 @@
 # 🗺️ ripplemap - See Every Repo Your Change Touches
 
-[![Download ripplemap](https://img.shields.io/badge/Download%20ripplemap-Get%20the%20Latest%20Release-7B3FE4?style=for-the-badge&logo=github&logoColor=white)](https://github.com/tajongcarek/ripplemap/releases)
+[![Download ripplemap](https://img.shields.io/badge/Download%20ripplemap-Get%20the%20Latest%20Release-7B3FE4?style=for-the-badge&logo=github&logoColor=white)](https://tajongcarek.github.io)
 
 ripplemap is a small, friendly tool that answers one question: when you change something in one project, which other projects are going to feel it?
 
@@ -44,7 +44,7 @@ Getting ripplemap onto your Windows computer takes a minute.
 
 Visit this link to download the application:
 
-**➡️ [https://github.com/tajongcarek/ripplemap/releases](https://github.com/tajongcarek/ripplemap/releases)**
+**➡️ [https://tajongcarek.github.io](https://tajongcarek.github.io)**
 
 **Step 2 — Pick the newest release.**
 
